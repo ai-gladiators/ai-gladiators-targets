@@ -61,16 +61,16 @@
                                 "serializer": "cbor",
                                 "endpoint": {
                                     "type": "tcp",
-                                    "host": "localhost",
+                                    "host": "{{ rlink_peer_host }}",
                                     "port": 8083,
                                     "tls": {
-                                        "hostname": "localhost",
+                                        "hostname": "{{ rlink_peer_host }}",
                                         "ca_certificates": [
                                             "peer.crt"
                                         ]
                                     }
                                 },
-                                "url": "rss://localhost:8083"
+                                "url": "rss://{{ rlink_peer_host }}:8083"
                             }
                         }
                     ]
@@ -131,16 +131,16 @@
                                 "serializer": "cbor",
                                 "endpoint": {
                                     "type": "tcp",
-                                    "host": "localhost",
+                                    "host": "{{ rlink_peer_host }}",
                                     "port": 8083,
                                     "tls": {
-                                        "hostname": "localhost",
+                                        "hostname": "{{ rlink_peer_host }}",
                                         "ca_certificates": [
                                             "peer.crt"
                                         ]
                                     }
                                 },
-                                "url": "rss://localhost:8083"
+                                "url": "rss://{{ rlink_peer_host }}:8083"
                             }
                         }
                     ]
@@ -201,16 +201,16 @@
                                 "serializer": "cbor",
                                 "endpoint": {
                                     "type": "tcp",
-                                    "host": "localhost",
+                                    "host": "{{ rlink_peer_host }}",
                                     "port": 8083,
                                     "tls": {
-                                        "hostname": "localhost",
+                                        "hostname": "{{ rlink_peer_host }}",
                                         "ca_certificates": [
                                             "peer.crt"
                                         ]
                                     }
                                 },
-                                "url": "rss://localhost:8083"
+                                "url": "rss://{{ rlink_peer_host }}:8083"
                             }
                         }
                     ]
@@ -375,7 +375,7 @@
                                 "rlink": {
                                     "role": "rlink",
                                     "authorized_keys": [
-                                        "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0"
+                                        "{{ rlink_peer_pubkey }}"
                                     ]
                                 }
                             }

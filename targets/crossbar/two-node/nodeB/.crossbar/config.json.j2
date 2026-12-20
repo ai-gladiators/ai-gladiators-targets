@@ -52,8 +52,6 @@
                     "rlinks": [
                         {
                             "realm": "public",
-                            "authmethod": "cryptosign2",
-                            "trustroot": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
                             "forward_local_events": true,
                             "forward_remote_events": false,
                             "forward_local_invocations": true,
@@ -63,16 +61,16 @@
                                 "serializer": "cbor",
                                 "endpoint": {
                                     "type": "tcp",
-                                    "host": "localhost",
+                                    "host": "{{ rlink_peer_host }}",
                                     "port": 8081,
                                     "tls": {
-                                        "hostname": "localhost",
+                                        "hostname": "{{ rlink_peer_host }}",
                                         "ca_certificates": [
                                             "peer.crt"
                                         ]
                                     }
                                 },
-                                "url": "rss://localhost:8081"
+                                "url": "rss://{{ rlink_peer_host }}:8081"
                             }
                         }
                     ]
@@ -124,8 +122,6 @@
                     "rlinks": [
                         {
                             "realm": "application1",
-                            "authmethod": "cryptosign2",
-                            "trustroot": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
                             "forward_local_events": true,
                             "forward_remote_events": false,
                             "forward_local_invocations": true,
@@ -135,16 +131,16 @@
                                 "serializer": "cbor",
                                 "endpoint": {
                                     "type": "tcp",
-                                    "host": "localhost",
+                                    "host": "{{ rlink_peer_host }}",
                                     "port": 8081,
                                     "tls": {
-                                        "hostname": "localhost",
+                                        "hostname": "{{ rlink_peer_host }}",
                                         "ca_certificates": [
                                             "peer.crt"
                                         ]
                                     }
                                 },
-                                "url": "rss://localhost:8081"
+                                "url": "rss://{{ rlink_peer_host }}:8081"
                             }
                         }
                     ]
@@ -196,8 +192,6 @@
                     "rlinks": [
                         {
                             "realm": "application2",
-                            "authmethod": "cryptosign2",
-                            "trustroot": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
                             "forward_local_events": true,
                             "forward_remote_events": false,
                             "forward_local_invocations": true,
@@ -207,16 +201,16 @@
                                 "serializer": "cbor",
                                 "endpoint": {
                                     "type": "tcp",
-                                    "host": "localhost",
+                                    "host": "{{ rlink_peer_host }}",
                                     "port": 8081,
                                     "tls": {
-                                        "hostname": "localhost",
+                                        "hostname": "{{ rlink_peer_host }}",
                                         "ca_certificates": [
                                             "peer.crt"
                                         ]
                                     }
                                 },
-                                "url": "rss://localhost:8081"
+                                "url": "rss://{{ rlink_peer_host }}:8081"
                             }
                         }
                     ]
@@ -230,8 +224,7 @@
                         "port": 8082,
                         "tls": {
                             "key": "server.key",
-                            "certificate": "server.crt",
-                            "min_version": "1.3"
+                            "certificate": "server.crt"
                         }
                     },
                     "rawsocket": {
@@ -288,8 +281,7 @@
                                             "d76e311bcf353ae194589911ee9d9ebf35444cb0c0262d9f8031573dcb2486ba"
                                         ]
                                     }
-                                },
-                                "channel_binding": "required"
+                                }
                             }
                         }
                     },
@@ -349,8 +341,7 @@
                                                 "d76e311bcf353ae194589911ee9d9ebf35444cb0c0262d9f8031573dcb2486ba"
                                             ]
                                         }
-                                    },
-                                    "channel_binding": "required"
+                                    }
                                 }
                             }
                         }
@@ -371,25 +362,23 @@
                         "port": 8083,
                         "tls": {
                             "key": "server.key",
-                            "certificate": "server.crt",
-                            "min_version": "1.3"
+                            "certificate": "server.crt"
                         }
                     },
                     "serializers": [
                         "cbor"
                     ],
                     "auth": {
-                        "cryptosign2": {
+                        "cryptosign": {
                             "type": "static",
                             "principals": {
                                 "rlink": {
                                     "role": "rlink",
                                     "authorized_keys": [
-                                        "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0"
+                                        "{{ rlink_peer_pubkey }}"
                                     ]
                                 }
-                            },
-                            "channel_binding": "required"
+                            }
                         }
                     }
                 }
