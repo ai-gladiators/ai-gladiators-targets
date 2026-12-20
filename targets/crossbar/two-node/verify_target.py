@@ -24,7 +24,13 @@ APP_REALMS = ("application1", "application2")
 
 
 def load(root, node):
-    path = os.path.join(root, node, ".crossbar", "config.json")
+    # The config is a Jinja2 template (config.json.j2): a deployment fills the two
+    # deploy-time values (the rlink peer's public key and host) at instantiation. Both
+    # live only inside JSON string values ("{{ rlink_peer_pubkey }}", a host in a url),
+    # so the template is still valid JSON and this structural check reads it directly -
+    # it asserts the mesh topology (realms, roles, rlink ports via endpoint.port), never
+    # the peer key or host string, so the unrendered tokens do not affect the result.
+    path = os.path.join(root, node, ".crossbar", "config.json.j2")
     if not os.path.isfile(path):
         raise SystemExit(f"REFUSING: no config at {path}")
     with open(path) as f:

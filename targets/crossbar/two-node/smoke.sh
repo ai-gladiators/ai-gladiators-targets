@@ -174,13 +174,17 @@ done
 patch_node() {
     "${PYTHON}" -I - "$@" <<'EOF'
 import json, sys, pathlib
-cfg_path = pathlib.Path(sys.argv[1])
+# The config is a Jinja2 template (config.json.j2); for this co-located smoke test the
+# peer host is localhost. Render that one deploy-time var, then patch the rest (ports,
+# client keys, the peer node key) and write the runnable config.json the node starts on.
+j2_path = pathlib.Path(sys.argv[1])
+cfg_path = j2_path.with_suffix("")   # config.json.j2 -> config.json
 keys = pathlib.Path(sys.argv[2])
 client_port = int(sys.argv[3])
 rlink_listen_port = int(sys.argv[4])
 peer_rlink_port = int(sys.argv[5])
 peer_pubkey = sys.argv[6]
-cfg = json.loads(cfg_path.read_text())
+cfg = json.loads(j2_path.read_text().replace("{{ rlink_peer_host }}", "localhost"))
 worker = cfg["workers"][0]
 
 # client principal public keys, in both the RawSocket and WebSocket auth blocks
@@ -208,8 +212,8 @@ for realm in worker["realms"]:
 cfg_path.write_text(json.dumps(cfg, indent=4) + "\n")
 EOF
 }
-patch_node "${work}/nodeA/.crossbar/config.json" "${work}/keys" "${PORT_A_CLIENT}" "${PORT_A_RLINK}" "${PORT_B_RLINK}" "${pub_b}"
-patch_node "${work}/nodeB/.crossbar/config.json" "${work}/keys" "${PORT_B_CLIENT}" "${PORT_B_RLINK}" "${PORT_A_RLINK}" "${pub_a}"
+patch_node "${work}/nodeA/.crossbar/config.json.j2" "${work}/keys" "${PORT_A_CLIENT}" "${PORT_A_RLINK}" "${PORT_B_RLINK}" "${pub_b}"
+patch_node "${work}/nodeB/.crossbar/config.json.j2" "${work}/keys" "${PORT_B_CLIENT}" "${PORT_B_RLINK}" "${PORT_A_RLINK}" "${pub_a}"
 
 echo "==> start both Crossbar.io nodes"
 PYTHONUNBUFFERED=1 "${CROSSBAR}" start --cbdir "${work}/nodeA/.crossbar" > "${work}/nodeA.log" 2>&1 &
