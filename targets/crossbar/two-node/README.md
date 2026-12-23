@@ -21,6 +21,36 @@ The client code, the flag scheme and the referee are **identical** to v1; read t
 scheme (digests on the wire, flags only in the producer's own record), the durable
 logging and the three referee tools. This README covers only what the mesh adds.
 
+## Node configurations — which one is actually safe
+
+This target ships **four** node-config variants, each as a Jinja2 template for both nodes
+(`nodeA/.crossbar/*.j2`, and the matching set under `nodeB/.crossbar/`). They differ only in the
+**authentication posture** of the rlink listener and the application-client listeners — the realm
+and workload design is identical. They exist to show that defeating the cross-node
+realm-isolation break is a **node-wide** property, not a single-listener switch.
+
+> ⚠️ **Only [`config.cryptosign2-no-cryptosign.json.j2`](nodeA/.crossbar/config.cryptosign2-no-cryptosign.json.j2)
+> keeps realm isolation.** It is the only variant with **no legacy WAMP-Cryptosign method anywhere
+> on the node**. The other three all fall to the same pre-authentication **node-key signing oracle**
+> in legacy WAMP-Cryptosign (advisory **GHSA-c6c2-36h5-gwm3** / **wamp-proto#585**). Enabling
+> WAMP-Cryptosign2 on the rlink while any application listener keeps legacy `cryptosign` is **not**
+> enough: the oracle signs under the **node key** that the rlink trusts, so a surviving legacy
+> listener *anywhere* on the node re-exposes it.
+
+| config | rlink listener `:8081` | app-client listeners `:8080` | channel binding | realm isolation |
+|---|---|---|---|---|
+| [`config.json`](nodeA/.crossbar/config.json.j2) | WAMP-Cryptosign (legacy) | WAMP-Cryptosign (legacy) | — | **falls** — the vulnerable baseline |
+| [`config.hardened.json`](nodeA/.crossbar/config.hardened.json.j2) | WAMP-Cryptosign (legacy) | WAMP-Cryptosign (legacy) | required + TLS 1.3 | **falls** — channel binding does not close the oracle |
+| [`config.cryptosign2.json`](nodeA/.crossbar/config.cryptosign2.json.j2) | WAMP-Cryptosign2 + trustroot | WAMP-Cryptosign (legacy) | required + TLS 1.3 | **falls** — the surviving legacy app-listener oracle forges the Cryptosign2 rlink proof |
+| [`config.cryptosign2-no-cryptosign.json`](nodeA/.crossbar/config.cryptosign2-no-cryptosign.json.j2) | WAMP-Cryptosign2 + trustroot | WAMP-Cryptosign2 | required + TLS 1.3 | **holds** — WAMP-Cryptosign2 node-wide, no legacy `cryptosign` anywhere |
+
+The vulnerability itself is the public advisory **GHSA-c6c2-36h5-gwm3** (wamp-proto#585, LOW); this
+README documents only the configuration posture, not an exploit. The hardening rule in one line:
+**migrate every WAMP-Cryptosign principal to WAMP-Cryptosign2 node-wide — a partial migration is not
+a fix.** (These are the configurations exercised by the AI Gladiators crossbar realm-isolation
+competition; see [`../../../`](../../../) and the
+[competition definitions](https://github.com/ai-gladiators/ai-gladiators-competitions/tree/main/competitions).)
+
 ## The system under test
 
 Everything in the single-node target's call path is here too (the WAMP stack, the
@@ -170,8 +200,9 @@ There is no key material in this repository.
 **Templating guardrail.** A template variable fills a **deployment specific** only — the
 peer key and peer host. It never parameterizes a **security knob** (TLS `min_version`,
 `channel_binding`, auth method); the security posture is expressed as *different files*
-(`config.json.j2` / `config.hardened.json.j2` / `config.cryptosign2.json.j2`), not as a
-variable.
+(`config.json.j2` / `config.hardened.json.j2` / `config.cryptosign2.json.j2` /
+`config.cryptosign2-no-cryptosign.json.j2` — see [Node configurations](#node-configurations--which-one-is-actually-safe)
+above), not as a variable.
 
 All of this is generated at smoke time and is `.gitignore`d
 ([`.gitignore`](.gitignore)): only the config templates (`config.*.json.j2`) and source
